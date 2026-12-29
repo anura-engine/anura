@@ -1,7 +1,7 @@
 include("${CMAKE_CURRENT_LIST_DIR}/01-default/CMakeLists.txt")
 
-# We only do LTO on Release builds
-if (CMAKE_BUILD_TYPE MATCHES Release)
+# We only do LTO on Release builds, unless turned off from the command line
+if (CMAKE_BUILD_TYPE STREQUAL "Release" AND CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE)
     include("${CMAKE_CURRENT_LIST_DIR}/02-lto/CMakeLists.txt")
 endif()
 

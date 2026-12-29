@@ -138,11 +138,13 @@ Compiler flags:
 
 #### Overriding the Defaults
 
-The Linux CMake builds set the Debug compiler flags above as a default in the
-CMake cache. A `-D` on the command line takes precedence over it, for example:
+The Linux CMake builds set the Debug compiler flags and the Release link time
+optimization above as defaults in the CMake cache. A `-D` on the command line
+takes precedence over them, for example:
 
 ```bash
 cmake buildsystem/linux-dynamic --preset=Debug -D CMAKE_CXX_FLAGS_DEBUG="-O0 -g"
+cmake buildsystem/linux-dynamic --preset=Release -D CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE=OFF
 ```
 
 CMake only writes a default into the cache when the entry is not there yet. An

@@ -45,10 +45,13 @@ set(
     CACHE STRING "Flags used by the CXX compiler during DEBUG builds."
 )
 
-# Default to using LTO for Release builds
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-endif()
+# Release builds use LTO. As a cache entry before project(), a -D on the
+# command line still wins.
+set(
+    CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE
+    TRUE
+    CACHE BOOL "Use link time optimization for Release builds."
+)
 
 # The same Conan install as in .github/workflows/pr-unit-tests-static-linux.yaml,
 # keep the two in sync. It installs for the build type being configured, as

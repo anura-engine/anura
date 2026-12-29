@@ -45,6 +45,14 @@ set(
     CACHE STRING "Flags used by the CXX compiler during DEBUG builds."
 )
 
+# Release builds use LTO. As a cache entry before project(), a -D on the
+# command line still wins.
+set(
+    CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE
+    TRUE
+    CACHE BOOL "Use link time optimization for Release builds."
+)
+
 # Include repo local modules
 set(
     CMAKE_MODULE_PATH
@@ -61,11 +69,6 @@ project(anura LANGUAGES CXX)
 
 # For running tests through CTest
 enable_testing()
-
-# Default to using LTO for Release builds
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-endif()
 
 # Fetch vendored dependencies
 include(FetchContent)
