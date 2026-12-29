@@ -176,6 +176,14 @@ any directory above it, like a plain `cmake buildsystem/linux-dynamic` from the
 repository root, is refused, as it would mix the files of CMake into the source
 tree.
 
+After the first configure, rebuilding is enough. The build reconfigures by
+itself when the CMake files change, or when source files are added, removed
+or renamed, for example after switching branches. Run the unit tests with:
+
+```bash
+ctest --test-dir buildsystem/linux-dynamic/build/Debug --output-on-failure -L unittest
+```
+
 You may not pass the compiler in via the environment variable `CXX` as that
 fools quite a lot of CMake internal machinery. Only two different kinds of C++
 compilers being passed in actually work: `g++` and `clang++`. Passing in `gcc`

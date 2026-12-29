@@ -107,6 +107,7 @@ endif(CCACHE)
 file(
     GLOB
     anura_SRC
+    CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_draw.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_tables.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_widgets.cpp"
