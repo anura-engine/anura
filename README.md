@@ -197,12 +197,6 @@ and `clang++`. Passing in `gcc` or `clang` will not work as that confuses CMake
 and it tries to link the wrong runtime in (a C runtime instead of a C++
 runtime).
 
-We recommend to use `clang++` for developer eronomics:
-
-* Nicer error messages and warning messages
-* Faster compilation times
-* `lldb` vs. `gdb` <- Subjective preference
-
 This build treats warnings as errors and has a separate config file on a per
 warning, per compiler and per file basis to turn warnings off so that we can
 prevent the introduction of new warnings into the codebase.
