@@ -22,6 +22,14 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
 
+# Debug builds need to be debuggable. As a cache entry before project(), this
+# replaces the "-g" default of CMake, and a -D on the command line still wins.
+set(
+    CMAKE_CXX_FLAGS_DEBUG
+    "-g3 -Og"
+    CACHE STRING "Flags used by the CXX compiler during DEBUG builds."
+)
+
 # Include repo local modules
 set(
     CMAKE_MODULE_PATH
@@ -158,12 +166,6 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Turn off (GNU) extensions (-std=c++17 vs. -std=gnu++17)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
-if (CMAKE_BUILD_TYPE MATCHES Debug)
-    # Debug builds need to be debuggable
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g3")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Og")
-endif()
 
 # Warnings as errors
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror")

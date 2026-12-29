@@ -114,7 +114,7 @@ enable the debuggability of the binary with reasonable performance.
 
 Compiler flags:
 
-* `-g`
+* `-g3`
 * `-Og`
 
 #### Release
@@ -135,6 +135,21 @@ Compiler flags:
   * `-flto=auto -fno-fat-lto-objects` on GCC 10.1 and newer
   * `-flto -fno-fat-lto-objects` on older GCC
   * `-flto=thin` on Clang
+
+#### Overriding the Defaults
+
+The Linux CMake builds set the Debug compiler flags above as a default in the
+CMake cache. A `-D` on the command line takes precedence over it, for example:
+
+```bash
+cmake buildsystem/linux-dynamic --preset=Debug -D CMAKE_CXX_FLAGS_DEBUG="-O0 -g"
+```
+
+CMake only writes a default into the cache when the entry is not there yet. An
+existing build directory therefore keeps the value it was first configured
+with, be it the default or your override, even after the default changes in
+the `CMakeLists.txt` or you drop the `-D`. Configure with `--fresh`, or delete
+the build directory, to pick up the current default.
 
 ### Dynamic Builds
 
