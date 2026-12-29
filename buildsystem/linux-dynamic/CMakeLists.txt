@@ -7,6 +7,21 @@
 # XXX - We cannot take this further than 3.25 as that's what ships in the Steam Sniper SDK!
 cmake_minimum_required(VERSION 3.24)
 
+# Refuse build directories which would mix the build into the source tree:
+# the source directory itself (cmake .) or any directory above it, like the
+# repository root (cmake buildsystem/linux-...). The build directories of the
+# presets are below the source directory, which is fine.
+cmake_path(IS_PREFIX CMAKE_BINARY_DIR "${CMAKE_SOURCE_DIR}" NORMALIZE _anura_build_dir_contains_source)
+if(_anura_build_dir_contains_source)
+    message(
+        FATAL_ERROR
+        "The build directory ${CMAKE_BINARY_DIR} contains the source directory. "
+        "Configure with --preset=Debug or --preset=Release, or pick a separate "
+        "build directory with -B <build-dir>. Remove the CMakeCache.txt and "
+        "CMakeFiles this attempt left in ${CMAKE_BINARY_DIR}."
+    )
+endif()
+
 if(DEFINED ENV{CXX})
   message("")
   message("We do not support injecting a compiler in via ENV.")

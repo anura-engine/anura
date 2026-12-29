@@ -168,6 +168,14 @@ cmake buildsystem/linux-dynamic --preset=Debug
 cmake --build buildsystem/linux-dynamic/build/Debug --parallel "$(getconf _NPROCESSORS_ONLN)"
 ```
 
+Each preset configures its own build directory,
+`buildsystem/linux-dynamic/build/Debug` and
+`buildsystem/linux-dynamic/build/Release`. Without a preset, pick a separate
+build directory with `-B <build-dir>`. Configuring into the source directory or
+any directory above it, like a plain `cmake buildsystem/linux-dynamic` from the
+repository root, is refused, as it would mix the files of CMake into the source
+tree.
+
 You may not pass the compiler in via the environment variable `CXX` as that
 fools quite a lot of CMake internal machinery. Only two different kinds of C++
 compilers being passed in actually work: `g++` and `clang++`. Passing in `gcc`
