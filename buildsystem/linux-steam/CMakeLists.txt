@@ -188,7 +188,6 @@ target_link_libraries(
     boost::boost
     Freetype::Freetype
     SDL2::SDL2
-    Boost::filesystem
     cairo::cairo
     GLEW::GLEW
     sdl_ttf::sdl_ttf
