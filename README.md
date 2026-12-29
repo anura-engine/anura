@@ -150,6 +150,11 @@ cmake buildsystem/linux-dynamic --preset=Release -D CMAKE_INTERPROCEDURAL_OPTIMI
 Without a preset, the build type defaults to Debug. A `-D CMAKE_BUILD_TYPE=...`
 or the `CMAKE_BUILD_TYPE` environment variable overrides it, in that order.
 
+The builds use `ccache` as the compiler launcher when it is installed. A
+`-D CMAKE_CXX_COMPILER_LAUNCHER=...` or the `CMAKE_CXX_COMPILER_LAUNCHER`
+environment variable picks another launcher, in that order, and an empty
+`-D CMAKE_CXX_COMPILER_LAUNCHER=` turns it off.
+
 CMake only writes a default into the cache when the entry is not there yet. An
 existing build directory therefore keeps the value it was first configured
 with, be it the default or your override, even after the default changes in

@@ -99,11 +99,19 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(glm)
 
-# Use ccache to accelerate iterating on CXX files, if available
-find_program(CCACHE "ccache")
-if(CCACHE)
-    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE}")
-endif(CCACHE)
+# Use ccache to accelerate iterating on CXX files, if available. The command
+# line and the CMAKE_CXX_COMPILER_LAUNCHER environment variable still win, and
+# an empty -D CMAKE_CXX_COMPILER_LAUNCHER= turns it off.
+if(NOT DEFINED CMAKE_CXX_COMPILER_LAUNCHER)
+    find_program(CCACHE "ccache")
+    if(CCACHE)
+        set(
+            CMAKE_CXX_COMPILER_LAUNCHER
+            "${CCACHE}"
+            CACHE STRING "Compiler launcher, such as ccache."
+        )
+    endif()
+endif()
 
 # Add the source code
 file(
