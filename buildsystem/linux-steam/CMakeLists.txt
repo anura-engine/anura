@@ -72,10 +72,13 @@ find_package(GLEW REQUIRED CONFIG)
 find_package(SDL2_ttf REQUIRED CONFIG)
 find_package(SDL2_image REQUIRED CONFIG)
 find_package(Vorbis REQUIRED CONFIG)
-find_package(Git REQUIRED)
 
 # Fetch vendored dependencies
 include(FetchContent)
+
+# FetchContent would also fail without Git, but deep inside its sub-build.
+# Checking up front makes it clear what is missing.
+find_package(Git REQUIRED)
 
 FetchContent_Declare(
     imgui

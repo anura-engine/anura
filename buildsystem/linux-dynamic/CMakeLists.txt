@@ -55,6 +55,8 @@ endif()
 # Fetch vendored dependencies
 include(FetchContent)
 
+# FetchContent would also fail without Git, but deep inside its sub-build.
+# Checking up front makes it clear what is missing.
 find_package(Git REQUIRED)
 
 FetchContent_Declare(
