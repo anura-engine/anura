@@ -64,7 +64,7 @@ project(anura LANGUAGES CXX)
 enable_testing()
 
 # Build time dependencies
-find_package(Boost COMPONENTS filesystem REQUIRED)
+find_package(Boost REQUIRED)
 find_package(freetype REQUIRED)
 find_package(SDL2 REQUIRED CONFIG)
 find_package(Cairo REQUIRED CONFIG)
