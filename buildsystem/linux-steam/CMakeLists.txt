@@ -27,9 +27,6 @@ if (CMAKE_BUILD_TYPE MATCHES Release)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
 
-# Prefer pkgconfig as that's what Conan will provide
-set(CMAKE_FIND_PACKAGE_PREFER_CONFIG ON)
-
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../conan/conan_toolchain.cmake")
     message("Conan toolchain file not found. ")
     message("")
