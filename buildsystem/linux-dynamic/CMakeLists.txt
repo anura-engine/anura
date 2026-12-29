@@ -25,16 +25,6 @@ endif()
 # The root of the repository, two levels up from this file
 get_filename_component(ANURA_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
-if(DEFINED ENV{CXX})
-  message("")
-  message("We do not support injecting a compiler in via ENV.")
-  message("")
-  message(
-    FATAL_ERROR
-    "CXX is set on the ENV. Please only use the the flag '-D CMAKE_CXX_COMPILER='."
-  )
-endif()
-
 # Default to debug builds. As a cache entry before project(), a -D on the
 # command line still wins, and so does the CMAKE_BUILD_TYPE environment variable
 # CMake reads in project().

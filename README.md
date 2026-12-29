@@ -189,11 +189,13 @@ or renamed, for example after switching branches. Run the unit tests with:
 ctest --test-dir buildsystem/linux-dynamic/build/Debug --output-on-failure -L unittest
 ```
 
-You may not pass the compiler in via the environment variable `CXX` as that
-fools quite a lot of CMake internal machinery. Only two different kinds of C++
-compilers being passed in actually work: `g++` and `clang++`. Passing in `gcc`
-or `clang` will not work as that confuses CMake and it tries to link the wrong
-runtime in (a C runtime instead of a C++ runtime).
+Pick the compiler with `-D CMAKE_CXX_COMPILER=clang++` on the command line, or
+with the `CXX` environment variable, in that order. CMake only reads either on
+the first configure of a build directory, so switch compilers with `--fresh`
+or a new build directory. Only two different kinds of C++ compilers work: `g++`
+and `clang++`. Passing in `gcc` or `clang` will not work as that confuses CMake
+and it tries to link the wrong runtime in (a C runtime instead of a C++
+runtime).
 
 We recommend to use `clang++` for developer eronomics:
 
