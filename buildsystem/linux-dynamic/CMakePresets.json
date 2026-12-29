@@ -3,6 +3,7 @@
   "configurePresets": [
     {
       "name": "default",
+      "hidden": true,
       "generator": "Unix Makefiles",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
