@@ -22,6 +22,9 @@ if(_anura_build_dir_contains_source)
     )
 endif()
 
+# The root of the repository, two levels up from this file
+get_filename_component(ANURA_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+
 if(DEFINED ENV{CXX})
   message("")
   message("We do not support injecting a compiler in via ENV.")
@@ -62,7 +65,7 @@ set(
 # The same Conan install as in .github/workflows/pr-unit-tests-static-linux.yaml,
 # keep the two in sync. It installs for the build type being configured, as
 # the dependencies need to match it.
-if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../conan/conan_toolchain.cmake")
+if(NOT EXISTS "${ANURA_SOURCE_DIR}/buildsystem/conan/conan_toolchain.cmake")
     if(CMAKE_BUILD_TYPE)
         set(_anura_conan_build_type "${CMAKE_BUILD_TYPE}")
     else()
@@ -80,7 +83,7 @@ if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../conan/conan_toolchain.cmake")
 endif()
 
 # Use Conan as the package manager
-include(${CMAKE_SOURCE_DIR}/../conan/conan_toolchain.cmake)
+include(${ANURA_SOURCE_DIR}/buildsystem/conan/conan_toolchain.cmake)
 
 # END CMake setup
 
@@ -147,28 +150,28 @@ file(
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_tables.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_widgets.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/hex/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/imgui_additions/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/kre/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/svg/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/tiled/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/treetree/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/xhtml/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/hex/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/imgui_additions/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/kre/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/svg/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/tiled/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/treetree/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/xhtml/*.cpp"
 )
 
 # Add the headers
 include_directories(
     "${CMAKE_SOURCE_DIR}/build/src/glm"
     "${CMAKE_SOURCE_DIR}/build/src/imgui"
-    "${CMAKE_SOURCE_DIR}/../../src"
-    "${CMAKE_SOURCE_DIR}/../../src/hex"
-    "${CMAKE_SOURCE_DIR}/../../src/imgui_additions"
-    "${CMAKE_SOURCE_DIR}/../../src/kre"
-    "${CMAKE_SOURCE_DIR}/../../src/svg"
-    "${CMAKE_SOURCE_DIR}/../../src/tiled"
-    "${CMAKE_SOURCE_DIR}/../../src/treetree"
-    "${CMAKE_SOURCE_DIR}/../../src/xhtml"
+    "${ANURA_SOURCE_DIR}/src"
+    "${ANURA_SOURCE_DIR}/src/hex"
+    "${ANURA_SOURCE_DIR}/src/imgui_additions"
+    "${ANURA_SOURCE_DIR}/src/kre"
+    "${ANURA_SOURCE_DIR}/src/svg"
+    "${ANURA_SOURCE_DIR}/src/tiled"
+    "${ANURA_SOURCE_DIR}/src/treetree"
+    "${ANURA_SOURCE_DIR}/src/xhtml"
 )
 
 # END Project config
@@ -184,7 +187,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Inject our own imgui config for our own vector operations
-add_compile_definitions(IMGUI_USER_CONFIG="${CMAKE_SOURCE_DIR}/../../src/imgui_additions/imconfig_anura.h")
+add_compile_definitions(IMGUI_USER_CONFIG="${ANURA_SOURCE_DIR}/src/imgui_additions/imconfig_anura.h")
 
 # Bad things, to get rid of
 
@@ -199,7 +202,7 @@ add_compile_definitions(GLM_ENABLE_EXPERIMENTAL)
 # XXX - The md5 module of anura does not build without this.
 # XXX - Other files also emit the warning, but somehow this gets elevated to an error - no clue, probably worse.
 set_property(
-    SOURCE "${CMAKE_SOURCE_DIR}/../../src/md5.cpp"
+    SOURCE "${ANURA_SOURCE_DIR}/src/md5.cpp"
     APPEND_STRING
     PROPERTY COMPILE_FLAGS " -Wno-narrowing"
 )
@@ -232,7 +235,7 @@ target_link_libraries(
 add_test(
     NAME engine_unit_tests
     COMMAND $<TARGET_FILE:anura> --tests
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/../../
+    WORKING_DIRECTORY "${ANURA_SOURCE_DIR}"
 )
 set_tests_properties(engine_unit_tests PROPERTIES LABELS "unittest")
 
