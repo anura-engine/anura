@@ -113,7 +113,10 @@ file(
 # https://cmake.org/cmake/help/v3.12/module/FindThreads.html
 find_package(Threads REQUIRED)
 # https://cmake.org/cmake/help/v3.12/module/FindBoost.html
-find_package(Boost REQUIRED COMPONENTS filesystem locale regex system)
+# Boost.System is header-only since Boost 1.69. With older Boost, like the 1.66
+# of Alma and Rocky 8 and openSUSE Leap 15.6, FindBoost still links it as a
+# dependency of filesystem.
+find_package(Boost REQUIRED COMPONENTS filesystem locale regex)
 # https://cmake.org/cmake/help/v3.12/module/FindZLIB.html
 find_package(ZLIB REQUIRED)
 # https://cmake.org/cmake/help/v3.12/module/FindOpenGL.html

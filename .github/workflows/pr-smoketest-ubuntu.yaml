@@ -48,7 +48,6 @@ jobs:
             libboost-filesystem-dev \
             libboost-locale-dev \
             libboost-regex-dev \
-            libboost-system-dev \
             libcairo2-dev \
             libglew-dev \
             libsdl2-dev \

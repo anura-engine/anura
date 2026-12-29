@@ -44,7 +44,6 @@ jobs:
             libboost_filesystem-devel \
             libboost_locale-devel \
             libboost_regex-devel \
-            libboost_system-devel \
             cairo-devel \
             glew-devel \
             boost-devel \
