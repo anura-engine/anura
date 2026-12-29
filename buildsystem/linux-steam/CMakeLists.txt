@@ -32,9 +32,15 @@ if(DEFINED ENV{CXX})
   )
 endif()
 
-# Default to debug builds
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Debug)
+# Default to debug builds. As a cache entry before project(), a -D on the
+# command line still wins, and so does the CMAKE_BUILD_TYPE environment variable
+# CMake reads in project().
+if(NOT DEFINED CMAKE_BUILD_TYPE AND "$ENV{CMAKE_BUILD_TYPE}" STREQUAL "")
+    set(
+        CMAKE_BUILD_TYPE
+        Debug
+        CACHE STRING "Choose the type of build, for example Debug or Release."
+    )
 endif()
 
 # Debug builds need to be debuggable. As a cache entry before project(), this
@@ -57,12 +63,17 @@ set(
 # keep the two in sync. It installs for the build type being configured, as
 # the dependencies need to match it.
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../conan/conan_toolchain.cmake")
+    if(CMAKE_BUILD_TYPE)
+        set(_anura_conan_build_type "${CMAKE_BUILD_TYPE}")
+    else()
+        set(_anura_conan_build_type "$ENV{CMAKE_BUILD_TYPE}")
+    endif()
     message(
         FATAL_ERROR
         "Conan toolchain file not found. Run this from the repository root first:\n"
         "  conan install buildsystem/conan"
         " --lockfile=buildsystem/conan.lock"
-        " -s build_type=${CMAKE_BUILD_TYPE}"
+        " -s build_type=${_anura_conan_build_type}"
         " -s compiler.cppstd=17"
         " --build='bison/*' --build='b2/*' --build='m4/*' --build=missing"
     )

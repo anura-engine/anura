@@ -32,9 +32,15 @@ if(DEFINED ENV{CXX})
   )
 endif()
 
-# Default to debug builds
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Debug)
+# Default to debug builds. As a cache entry before project(), a -D on the
+# command line still wins, and so does the CMAKE_BUILD_TYPE environment variable
+# CMake reads in project().
+if(NOT DEFINED CMAKE_BUILD_TYPE AND "$ENV{CMAKE_BUILD_TYPE}" STREQUAL "")
+    set(
+        CMAKE_BUILD_TYPE
+        Debug
+        CACHE STRING "Choose the type of build, for example Debug or Release."
+    )
 endif()
 
 # Debug builds need to be debuggable. As a cache entry before project(), this

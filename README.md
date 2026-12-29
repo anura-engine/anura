@@ -147,6 +147,9 @@ cmake buildsystem/linux-dynamic --preset=Debug -D CMAKE_CXX_FLAGS_DEBUG="-O0 -g"
 cmake buildsystem/linux-dynamic --preset=Release -D CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE=OFF
 ```
 
+Without a preset, the build type defaults to Debug. A `-D CMAKE_BUILD_TYPE=...`
+or the `CMAKE_BUILD_TYPE` environment variable overrides it, in that order.
+
 CMake only writes a default into the cache when the entry is not there yet. An
 existing build directory therefore keeps the value it was first configured
 with, be it the default or your override, even after the default changes in
