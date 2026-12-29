@@ -27,13 +27,19 @@ if (CMAKE_BUILD_TYPE MATCHES Release)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
 
+# The same Conan install as in .github/workflows/pr-unit-tests-static-linux.yaml,
+# keep the two in sync. It installs for the build type being configured, as
+# the dependencies need to match it.
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../conan/conan_toolchain.cmake")
-    message("Conan toolchain file not found. ")
-    message("")
     message(
         FATAL_ERROR
-        "Please run 'conan install buildsystem/conan -s build_type=Debug --build=b2 --build=missing' first."
-  )
+        "Conan toolchain file not found. Run this from the repository root first:\n"
+        "  conan install buildsystem/conan"
+        " --lockfile=buildsystem/conan.lock"
+        " -s build_type=${CMAKE_BUILD_TYPE}"
+        " -s compiler.cppstd=17"
+        " --build='bison/*' --build='b2/*' --build='m4/*' --build=missing"
+    )
 endif()
 
 # Use Conan as the package manager
