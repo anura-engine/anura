@@ -148,18 +148,8 @@ if (CMAKE_BUILD_TYPE MATCHES Debug)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Og")
 endif()
 
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    # Optimize release builds
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
-endif()
-
 # Inject our own imgui config for our own vector operations
 add_compile_definitions(IMGUI_USER_CONFIG="${CMAKE_SOURCE_DIR}/../../src/imgui_additions/imconfig_anura.h")
-
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    # Turn all things debug, like assertions, off for a release build
-    add_compile_definitions(NDEBUG)
-endif()
 
 # Bad things, to get rid of
 
