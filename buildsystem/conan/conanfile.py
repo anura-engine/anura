@@ -2,7 +2,7 @@ from conan import ConanFile
 
 class Anura(ConanFile):
     name = "Anura"
-    version = "2025-07-27" # Simply put here the date of the last tweak
+    version = "2026-12-29" # Simply put here the date of the last tweak
 
     settings = [
         "os",
@@ -14,7 +14,7 @@ class Anura(ConanFile):
     # Minimal organically growing set to keep the Steam build alive
     requires = [
         "boost/1.88.0",
-        "cairo/1.18.0",
+        "cairo/1.18.4",
         "freetype/2.13.2",
         "glew/2.2.0",
         "libwebp/1.5.0", # 1.6.0 wants -mavx2 which breaks builds on SteamOS
