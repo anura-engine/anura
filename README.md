@@ -426,7 +426,26 @@ the compute we spend on a per push basis.
 The resulting caching strategy going forwards:
 
 * Write to cache on Sundays to ensure we always have some hot 10GB set within the 7d limit
-* Consume from cache on all builds
+* Write to cache on manually dispatched builds on trunk, for refilling the cache out of schedule
+* Consume from cache on all other builds
+
+The 10GB limit evicts the least recently used entries first, so whichever
+build writes last is the last to be evicted. The weekly cache fills are
+staggered one per hour on Sundays, counting back from 23:00 UTC, going from
+the least to the most important build:
+
+| Sunday (UTC) | Workflow                                   |
+| ------------ | ------------------------------------------ |
+| 14:00        | Smoketest / Informative / Fedora           |
+| 15:00        | Smoketest / Informative / openSUSE Leap    |
+| 16:00        | Smoketest / Informative / Rocky            |
+| 17:00        | Smoketest / Informative / Alma             |
+| 18:00        | Smoketest / Informative / Ubuntu           |
+| 19:00        | Smoketest / Informative / Debian           |
+| 20:00        | Unit Tests / Required / Dynamic / Linux    |
+| 21:00        | Unit Tests / Required / Static / Linux     |
+| 22:00        | Reserved for Unit Tests on macOS           |
+| 23:00        | Reserved for Unit Tests on Windows         |
 
 ## CD
 
