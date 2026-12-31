@@ -14,8 +14,7 @@ jobs:
       matrix:
         # Versions between LTS are not available for long - we only do LTS
         ubuntu:
-          # 22.04 is the oldest LTS with a new enough CMake for our FetchContent workarounds
-          - "22.04"
+          # 24.04 is the oldest LTS with CMake >= 3.24
           - "24.04"
           # 26.04 LTS is expected in 2026-04
           # 28.04 LTS is expected in 2028-04

@@ -3,8 +3,9 @@
 # 3.12 added add_compile_definitions
 # 3.14 added FetchContent
 # 3.19 added presets v1: we use configurePresets
-# XXX - We cannot take this further than 3.23 as that's what ships in the Steam Sniper SDK!
-cmake_minimum_required(VERSION 3.19)
+# 3.24 made CMAKE_INTERPROCEDURAL_OPTIMIZATION use -flto=auto on GCC >= 10.1
+# XXX - We cannot take this further than 3.25 as that's what ships in the Steam Sniper SDK!
+cmake_minimum_required(VERSION 3.24)
 
 if(DEFINED ENV{CXX})
   message("")
@@ -181,14 +182,6 @@ set_property(
 
 # Output an executable from the anura sources for anura
 add_executable(anura "${anura_SRC}")
-
-# Set manual LTO flags as CMAKE_INTERPROCEDURAL_OPTIMIZATION does not parallelize
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    include(ProcessorCount)
-    ProcessorCount(NPROC)
-    target_compile_options(anura PRIVATE "-flto=${NPROC}")
-    target_link_options(anura PRIVATE "-flto=${NPROC}")
-endif()
 
 # Link libraries
 target_link_libraries(

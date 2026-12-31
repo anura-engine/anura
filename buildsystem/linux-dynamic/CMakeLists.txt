@@ -3,8 +3,9 @@
 # 3.12 added add_compile_definitions
 # 3.14 added FetchContent
 # 3.19 added presets v1: we use configurePresets
-# XXX - We cannot take this further than 3.23 as that's what ships in the Steam Sniper SDK!
-cmake_minimum_required(VERSION 3.19)
+# 3.24 made CMAKE_INTERPROCEDURAL_OPTIMIZATION use -flto=auto on GCC >= 10.1
+# XXX - We cannot take this further than 3.25 as that's what ships in the Steam Sniper SDK!
+cmake_minimum_required(VERSION 3.24)
 
 if(DEFINED ENV{CXX})
   message("")
@@ -38,19 +39,9 @@ project(anura LANGUAGES CXX)
 # For running tests through CTest
 enable_testing()
 
-# Default to doing parallel LTO for Release builds, do thin LTO on Clang
+# Default to using LTO for Release builds
 if (CMAKE_BUILD_TYPE MATCHES Release)
-    include(ProcessorCount)
-    ProcessorCount(NPROC)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-        set(LTO_COMPILE_FLAGS "-flto=${NPROC}")
-        set(LTO_LINK_FLAGS    "-flto=${NPROC}")
-    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|LLVM")
-        # ThinLTO + parallel backend jobs for Clang
-        set(LTO_COMPILE_FLAGS "-flto=thin")
-        set(LTO_LINK_FLAGS    "-flto=thin" "-flto-jobs=${N}")
-    endif()
 endif()
 
 # Fetch vendored dependencies
@@ -223,12 +214,6 @@ include("${CMAKE_SOURCE_DIR}/../cmake-includes/silence-warnings/CMakeLists.txt")
 
 # Output an executable from the anura sources for anura
 add_executable(anura "${anura_SRC}")
-
-# Set manual LTO flags as CMAKE_INTERPROCEDURAL_OPTIMIZATION does not parallelize
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    target_compile_options(anura PRIVATE ${LTO_COMPILE_FLAGS})
-    target_link_options(anura PRIVATE ${LTO_LINK_FLAGS})
-endif()
 
 # Link libraries
 target_link_libraries(

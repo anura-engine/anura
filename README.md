@@ -131,7 +131,10 @@ Precompiler flags:
 Compiler flags:
 
 * `-O3`
-* `-flto`
+* Link time optimization, as chosen by CMake for the compiler:
+  * `-flto=auto -fno-fat-lto-objects` on GCC 10.1 and newer
+  * `-flto -fno-fat-lto-objects` on older GCC
+  * `-flto=thin` on Clang
 
 ### Dynamic Builds
 
@@ -345,11 +348,8 @@ On Pull Requests:
     * 12 / Bookworm
     * 13 / Trixie
   * Ubuntu
-    * 22.04 / Jammy Jellyfish
     * 24.04 / Noble Numbat
   * Fedora
-    * 33
-    * 34
     * 35
     * 36
     * 37
@@ -367,8 +367,6 @@ On Pull Requests:
     * 8
     * 9
   * openSUSE Leap
-    * 15.4
-    * 15.5
     * 15.6
     * 16.0
 
