@@ -28,6 +28,8 @@ jobs:
     container: opensuse/leap:${{ matrix.suse }}
     steps:
       - name: Install Dependencies
+        # zypper sometimes stalls mid-install for hours, we have hit this repeatedly; fail fast and rerun instead
+        timeout-minutes: 5
         run: |
           zypper -q --non-interactive update
           zypper -q --non-interactive install \
