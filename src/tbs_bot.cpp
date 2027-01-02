@@ -24,6 +24,7 @@
 #include <SDL2/SDL.h>
 
 #include <cstdint>
+#include <chrono>
 
 #include "asserts.hpp"
 #include "formula.hpp"
@@ -74,7 +75,7 @@ private:
 	{
 		LOG_DEBUG("YYY: create_bot: " << intptr_t(this) << ", (" << v["on_create"].write_json() << ") -> " << intptr_t(on_create_.get()));
 
-		timer_.expires_from_now(boost::posix_time::milliseconds(g_tbs_bot_delay_ms));
+		timer_.expires_after(std::chrono::milliseconds(g_tbs_bot_delay_ms));
 
 		timer_proxy_ = new tbs_bot_timer_proxy(this);
 		timer_.async_wait(std::bind(&tbs_bot_timer_proxy::signal, timer_proxy_, std::placeholders::_1));
@@ -140,7 +141,7 @@ private:
 			}
 		}
 
-		timer_.expires_from_now(boost::posix_time::milliseconds(g_tbs_bot_delay_ms));
+		timer_.expires_after(std::chrono::milliseconds(g_tbs_bot_delay_ms));
 		timer_proxy_ = new tbs_bot_timer_proxy(this);
 		timer_.async_wait(std::bind(&tbs_bot_timer_proxy::signal, timer_proxy_, std::placeholders::_1));
 	}

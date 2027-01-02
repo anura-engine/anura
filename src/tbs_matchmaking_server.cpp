@@ -24,11 +24,13 @@
 //This file is designed to only work on Linux.
 
 #include <algorithm>
+#include <chrono>
 #include <ctype.h>
 #include <deque>
 #include <functional>
 #include <boost/algorithm/string.hpp>
 #include <boost/algorithm/string/replace.hpp>
+#include <boost/asio/steady_timer.hpp>
 #include <iostream>
 
 #include <sys/types.h>
@@ -277,10 +279,10 @@ public:
 			this->gen_game_id_ = user_info.as_int(1);
 		});
 
-		db_timer_.expires_from_now(boost::posix_time::milliseconds(10));
+		db_timer_.expires_after(std::chrono::milliseconds(10));
 		db_timer_.async_wait(std::bind(&matchmaking_server::db_process, this, std::placeholders::_1));
 
-		timer_.expires_from_now(boost::posix_time::milliseconds(1000));
+		timer_.expires_after(std::chrono::milliseconds(1000));
 		timer_.async_wait(std::bind(&matchmaking_server::heartbeat, this, std::placeholders::_1));
 
 		for(int i = 0; i != 256; ++i) {
@@ -304,7 +306,7 @@ public:
 
 	void db_process(const boost::system::error_code& error)
 	{
-		db_timer_.expires_from_now(boost::posix_time::milliseconds(10));
+		db_timer_.expires_after(std::chrono::milliseconds(10));
 		db_timer_.async_wait(std::bind(&matchmaking_server::db_process, this, std::placeholders::_1));
 
 		db_client_->process(1000);
@@ -441,7 +443,7 @@ public:
 			next_stats_write_ = cur_time + 300;
 		}
 
-		timer_.expires_from_now(boost::posix_time::milliseconds(g_matchmaking_heartbeat_ms));
+		timer_.expires_after(std::chrono::milliseconds(g_matchmaking_heartbeat_ms));
 		timer_.async_wait(std::bind(&matchmaking_server::heartbeat, this, std::placeholders::_1));
 	}
 
@@ -2279,8 +2281,8 @@ private:
 
 	boost::asio::io_context& io_context_;
 	int port_;
-	boost::asio::deadline_timer timer_;
-	boost::asio::deadline_timer db_timer_;
+	boost::asio::steady_timer timer_;
+	boost::asio::steady_timer db_timer_;
 
 
 	DbClientPtr db_client_, registration_db_client_;

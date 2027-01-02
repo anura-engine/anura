@@ -24,6 +24,7 @@
 #pragma once
 
 #include <map>
+#include <boost/asio/steady_timer.hpp>
 
 #include "http_server.hpp"
 #include "variant.hpp"
@@ -43,7 +44,7 @@ private:
 	std::string getChunkPath(const std::string& chunk_id) const;
 	void add_chunks_to_manifest(const std::string& data_path, variant manifest) const;
 
-	boost::asio::deadline_timer timer_;
+	boost::asio::steady_timer timer_;
 	int nheartbeat_;
 
 	std::string getDataFilePath() const;

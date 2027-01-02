@@ -23,6 +23,8 @@
 
 #pragma once
 
+#include <boost/asio/steady_timer.hpp>
+
 #include "http_server.hpp"
 
 class web_server : public http::web_server
@@ -35,7 +37,7 @@ private:
 	virtual void handlePost(socket_ptr socket, variant doc, const http::environment& env, const std::string& raw_msg) override;
 	virtual void handleGet(socket_ptr socket, const std::string& url, const std::map<std::string, std::string>& args) override;
 
-	boost::asio::deadline_timer timer_;
+	boost::asio::steady_timer timer_;
 	int nheartbeat_;
 };
 

@@ -27,6 +27,7 @@
 
 #include <string>
 #include <vector>
+#include <boost/asio/steady_timer.hpp>
 
 #include "formula.hpp"
 #include "formula_callable.hpp"
@@ -68,7 +69,7 @@ class bot : public game_logic::FormulaCallable
 		ffl::IntrusivePtr<ipc_client> ipc_client_;
 
 		boost::asio::io_context& context_;
-		boost::asio::deadline_timer timer_;
+		boost::asio::steady_timer timer_;
 
 		game_logic::FormulaPtr on_create_, on_message_;
 

@@ -22,6 +22,7 @@
 */
 
 #include <boost/asio.hpp>
+#include <chrono>
 
 #include "filesystem.hpp"
 #include "formatter.hpp"
@@ -418,7 +419,7 @@ namespace tbs
 			LOG_INFO("tbs_server::heartbeat cancelled");
 			return;
 		}
-		timer_.expires_from_now(boost::posix_time::milliseconds(g_tbs_server_delay_ms));
+		timer_.expires_after(std::chrono::milliseconds(g_tbs_server_delay_ms));
 		timer_.async_wait(std::bind(&server_base::heartbeat, this, std::placeholders::_1));
 
 		for(game_info_ptr g : games_) {

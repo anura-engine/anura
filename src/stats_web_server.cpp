@@ -27,6 +27,7 @@
 
 #if !defined(_MSC_VER)
 #include <sys/time.h>
+#include <chrono>
 #endif
 
 #include "asserts.hpp"
@@ -144,6 +145,6 @@ void web_server::heartbeat()
 		LOG_INFO("WROTE STATS IN " << time_us << "us");
 	}
 
-	timer_.expires_from_now(boost::posix_time::seconds(1));
+	timer_.expires_after(std::chrono::seconds(1));
 	timer_.async_wait(std::bind(&web_server::heartbeat, this));
 }

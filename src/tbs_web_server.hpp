@@ -23,6 +23,8 @@
 
 #pragma once
 
+#include <boost/asio/steady_timer.hpp>
+
 #include "http_server.hpp"
 
 namespace tbs
@@ -51,6 +53,6 @@ namespace tbs
 		void heartbeat(const boost::system::error_code& error);
 
 		server& server_;
-		boost::asio::deadline_timer timer_;
+		boost::asio::steady_timer timer_;
 	};
 }

@@ -23,6 +23,8 @@
 
 #pragma once
 
+#include <boost/asio/steady_timer.hpp>
+
 #include "tbs_game.hpp"
 #include "variant.hpp"
 
@@ -117,7 +119,7 @@ namespace tbs
 		std::map<int, client_info> clients_;
 		std::vector<game_info_ptr> games_;
 
-		boost::asio::deadline_timer timer_;
+		boost::asio::steady_timer timer_;
 
 		// send_fn's waiting on status info.
 		std::vector<send_function> status_fns_;
