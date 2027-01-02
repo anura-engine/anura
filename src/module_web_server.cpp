@@ -30,6 +30,7 @@
 
 #if !defined(_MSC_VER)
 #include <sys/time.h>
+#include <chrono>
 #endif
 
 #include "asserts.hpp"
@@ -72,7 +73,7 @@ ModuleWebServer::ModuleWebServer(const std::string& data_path, const std::string
 
 void ModuleWebServer::heartbeat()
 {
-	timer_.expires_from_now(boost::posix_time::seconds(1));
+	timer_.expires_after(std::chrono::seconds(1));
 	timer_.async_wait(std::bind(&ModuleWebServer::heartbeat, this));
 }
 

@@ -25,6 +25,8 @@
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/interprocess/sync/named_semaphore.hpp>
 #include <iostream>
+#include <memory>
+#include <chrono>
 
 #include "asserts.hpp"
 #include "filesystem.hpp"
@@ -81,7 +83,7 @@ namespace tbs
 		: http::web_server(io_context, port), server_(serv), timer_(io_context)
 	{
 		web_server_instance = this;
-		timer_.expires_from_now(boost::posix_time::milliseconds(1000));
+		timer_.expires_after(std::chrono::milliseconds(1000));
 		timer_.async_wait(std::bind(&web_server::heartbeat, this, std::placeholders::_1));
 	}
 
@@ -169,7 +171,7 @@ namespace tbs
 
 		}
 		debug_state_sockets.clear();
-		timer_.expires_from_now(boost::posix_time::milliseconds(1000));
+		timer_.expires_after(std::chrono::milliseconds(1000));
 		timer_.async_wait(std::bind(&web_server::heartbeat, this, std::placeholders::_1));
 	}
 
@@ -300,7 +302,7 @@ COMMAND_LINE_UTILITY(tbs_server) {
 		LOG_INFO("opened shared memory pipe: " << session.pipe_name << " for session " << session.session_id);
 	}
 
-	boost::shared_ptr<tbs::web_server> ws;
+	std::unique_ptr<tbs::web_server> ws;
 
 	ws.reset(new tbs::web_server(s, io_context, ipc_sessions.empty() ? port : 0));
 	s.set_http_server(ws.get());
