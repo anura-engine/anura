@@ -1,0 +1,83 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 4,
+    "minor": 3,
+    "patch": 1
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "hidden": true,
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_PROJECT_TOP_LEVEL_INCLUDES": "${sourceDir}/conan-provider.cmake",
+        "CONAN_HOST_PROFILE": "default;auto-cmake;${sourceDir}/conan-common.profile",
+        "FETCHCONTENT_QUIET": "FALSE"
+      }
+    },
+    {
+      "name": "Debug",
+      "inherits": [
+        "default"
+      ],
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug",
+        "CONAN_INSTALL_BUILD_CONFIGURATIONS": "Debug",
+        "CONAN_HOST_PROFILE": "default;auto-cmake;${sourceDir}/conan-common.profile;${sourceDir}/conan-debug-info.profile"
+      }
+    },
+    {
+      "name": "Release",
+      "inherits": [
+        "default"
+      ],
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Release",
+        "CONAN_INSTALL_BUILD_CONFIGURATIONS": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "Debug",
+      "configurePreset": "Debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "Release",
+      "configurePreset": "Release",
+      "configuration": "Release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "Debug",
+      "configurePreset": "Debug",
+      "configuration": "Debug",
+      "filter": {
+        "include": {
+          "label": "unittest"
+        }
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "Release",
+      "configurePreset": "Release",
+      "configuration": "Release",
+      "filter": {
+        "include": {
+          "label": "unittest"
+        }
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

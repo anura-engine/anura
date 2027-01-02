@@ -70,6 +70,7 @@ modules/*
 !modules/lib_2d
 !modules/gui
 !modules/tbs
+.vs/
 .vscode/
 /external/*
 
@@ -122,6 +123,7 @@ DerivedData/
 
 # CMake
 CMakeLists.txt.user
+CMakeUserPresets.json
 CMakeCache.txt
 CMakeFiles
 CMakeScripts
