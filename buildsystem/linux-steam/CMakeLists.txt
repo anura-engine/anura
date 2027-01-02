@@ -169,11 +169,11 @@ add_compile_definitions(GLM_ENABLE_EXPERIMENTAL)
 
 # XXX - The md5 module of anura does not build without this.
 # XXX - Other files also emit the warning, but somehow this gets elevated to an error - no clue, probably worse.
-set_property(
-    SOURCE "${CMAKE_SOURCE_DIR}/../../src/md5.cpp"
-    APPEND_STRING
-    PROPERTY COMPILE_FLAGS " -Wno-narrowing"
-)
+#set_property(
+#    SOURCE "${CMAKE_SOURCE_DIR}/../../src/md5.cpp"
+#    APPEND_STRING
+#    PROPERTY COMPILE_FLAGS " -Wno-narrowing"
+#)
 
 # END Compiler config
 
