@@ -1,4 +1,5 @@
 from conan import ConanFile
+from conan.errors import ConanInvalidConfiguration
 
 class Anura(ConanFile):
     name = "Anura"
@@ -33,3 +34,15 @@ class Anura(ConanFile):
         # Force static libs by default
         "*:shared": False,
     }
+
+    def validate(self):
+        # Our CMakeLists.txt builds anura as ISO C++17, so build the
+        # dependencies with exactly the same standard. Not a GNU dialect, as
+        # we build for several platforms, and an unset cppstd would fall back
+        # to the compiler default.
+        cppstd = self.settings.get_safe("compiler.cppstd")
+        if str(cppstd) != "17":
+            raise ConanInvalidConfiguration(
+                f"Anura needs ISO C++17, got compiler.cppstd={cppstd}. "
+                "Pass '-s compiler.cppstd=17'."
+            )

@@ -7,6 +7,21 @@
 # XXX - We cannot take this further than 3.25 as that's what ships in the Steam Sniper SDK!
 cmake_minimum_required(VERSION 3.24)
 
+# Refuse build directories which would mix the build into the source tree:
+# the source directory itself (cmake .) or any directory above it, like the
+# repository root (cmake buildsystem/linux-...). The build directories of the
+# presets are below the source directory, which is fine.
+cmake_path(IS_PREFIX CMAKE_BINARY_DIR "${CMAKE_SOURCE_DIR}" NORMALIZE _anura_build_dir_contains_source)
+if(_anura_build_dir_contains_source)
+    message(
+        FATAL_ERROR
+        "The build directory ${CMAKE_BINARY_DIR} contains the source directory. "
+        "Configure with --preset=Debug or --preset=Release, or pick a separate "
+        "build directory with -B <build-dir>. Remove the CMakeCache.txt and "
+        "CMakeFiles this attempt left in ${CMAKE_BINARY_DIR}."
+    )
+endif()
+
 if(DEFINED ENV{CXX})
   message("")
   message("We do not support injecting a compiler in via ENV.")
@@ -22,21 +37,32 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
 
+# Debug builds need to be debuggable. As a cache entry before project(), this
+# replaces the "-g" default of CMake, and a -D on the command line still wins.
+set(
+    CMAKE_CXX_FLAGS_DEBUG
+    "-g3 -Og"
+    CACHE STRING "Flags used by the CXX compiler during DEBUG builds."
+)
+
 # Default to using LTO for Release builds
 if (CMAKE_BUILD_TYPE MATCHES Release)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
 
-# Prefer pkgconfig as that's what Conan will provide
-set(CMAKE_FIND_PACKAGE_PREFER_CONFIG ON)
-
+# The same Conan install as in .github/workflows/pr-unit-tests-static-linux.yaml,
+# keep the two in sync. It installs for the build type being configured, as
+# the dependencies need to match it.
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/../conan/conan_toolchain.cmake")
-    message("Conan toolchain file not found. ")
-    message("")
     message(
         FATAL_ERROR
-        "Please run 'conan install buildsystem/conan -s build_type=Debug --build=b2 --build=missing' first."
-  )
+        "Conan toolchain file not found. Run this from the repository root first:\n"
+        "  conan install buildsystem/conan"
+        " --lockfile=buildsystem/conan.lock"
+        " -s build_type=${CMAKE_BUILD_TYPE}"
+        " -s compiler.cppstd=17"
+        " --build='bison/*' --build='b2/*' --build='m4/*' --build=missing"
+    )
 endif()
 
 # Use Conan as the package manager
@@ -53,7 +79,7 @@ project(anura LANGUAGES CXX)
 enable_testing()
 
 # Build time dependencies
-find_package(Boost COMPONENTS filesystem REQUIRED)
+find_package(Boost REQUIRED)
 find_package(freetype REQUIRED)
 find_package(SDL2 REQUIRED CONFIG)
 find_package(Cairo REQUIRED CONFIG)
@@ -61,10 +87,13 @@ find_package(GLEW REQUIRED CONFIG)
 find_package(SDL2_ttf REQUIRED CONFIG)
 find_package(SDL2_image REQUIRED CONFIG)
 find_package(Vorbis REQUIRED CONFIG)
-find_package(Git REQUIRED)
 
 # Fetch vendored dependencies
 include(FetchContent)
+
+# FetchContent would also fail without Git, but deep inside its sub-build.
+# Checking up front makes it clear what is missing.
+find_package(Git REQUIRED)
 
 FetchContent_Declare(
     imgui
@@ -99,6 +128,7 @@ endif(CCACHE)
 file(
     GLOB
     anura_SRC
+    CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_draw.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_tables.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_widgets.cpp"
@@ -139,24 +169,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Turn off (GNU) extensions (-std=c++17 vs. -std=gnu++17)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-if (CMAKE_BUILD_TYPE MATCHES Debug)
-    # Debug builds need to be debuggable
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g3")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Og")
-endif()
-
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    # Optimize release builds
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
-endif()
-
 # Inject our own imgui config for our own vector operations
 add_compile_definitions(IMGUI_USER_CONFIG="${CMAKE_SOURCE_DIR}/../../src/imgui_additions/imconfig_anura.h")
-
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    # Turn all things debug, like assertions, off for a release build
-    add_compile_definitions(NDEBUG)
-endif()
 
 # Bad things, to get rid of
 
@@ -190,7 +204,6 @@ target_link_libraries(
     boost::boost
     Freetype::Freetype
     SDL2::SDL2
-    Boost::filesystem
     cairo::cairo
     GLEW::GLEW
     sdl_ttf::sdl_ttf

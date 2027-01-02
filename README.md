@@ -114,7 +114,7 @@ enable the debuggability of the binary with reasonable performance.
 
 Compiler flags:
 
-* `-g`
+* `-g3`
 * `-Og`
 
 #### Release
@@ -136,6 +136,21 @@ Compiler flags:
   * `-flto -fno-fat-lto-objects` on older GCC
   * `-flto=thin` on Clang
 
+#### Overriding the Defaults
+
+The Linux CMake builds set the Debug compiler flags above as a default in the
+CMake cache. A `-D` on the command line takes precedence over it, for example:
+
+```bash
+cmake buildsystem/linux-dynamic --preset=Debug -D CMAKE_CXX_FLAGS_DEBUG="-O0 -g"
+```
+
+CMake only writes a default into the cache when the entry is not there yet. An
+existing build directory therefore keeps the value it was first configured
+with, be it the default or your override, even after the default changes in
+the `CMakeLists.txt` or you drop the `-D`. Configure with `--fresh`, or delete
+the build directory, to pick up the current default.
+
 ### Dynamic Builds
 
 We can only feasibly build, link and run against operating system provided
@@ -151,6 +166,22 @@ Sample build flow:
 ```bash
 cmake buildsystem/linux-dynamic --preset=Debug
 cmake --build buildsystem/linux-dynamic/build/Debug --parallel "$(getconf _NPROCESSORS_ONLN)"
+```
+
+Each preset configures its own build directory,
+`buildsystem/linux-dynamic/build/Debug` and
+`buildsystem/linux-dynamic/build/Release`. Without a preset, pick a separate
+build directory with `-B <build-dir>`. Configuring into the source directory or
+any directory above it, like a plain `cmake buildsystem/linux-dynamic` from the
+repository root, is refused, as it would mix the files of CMake into the source
+tree.
+
+After the first configure, rebuilding is enough. The build reconfigures by
+itself when the CMake files change, or when source files are added, removed
+or renamed, for example after switching branches. Run the unit tests with:
+
+```bash
+ctest --test-dir buildsystem/linux-dynamic/build/Debug --output-on-failure -L unittest
 ```
 
 You may not pass the compiler in via the environment variable `CXX` as that

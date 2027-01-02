@@ -7,6 +7,21 @@
 # XXX - We cannot take this further than 3.25 as that's what ships in the Steam Sniper SDK!
 cmake_minimum_required(VERSION 3.24)
 
+# Refuse build directories which would mix the build into the source tree:
+# the source directory itself (cmake .) or any directory above it, like the
+# repository root (cmake buildsystem/linux-...). The build directories of the
+# presets are below the source directory, which is fine.
+cmake_path(IS_PREFIX CMAKE_BINARY_DIR "${CMAKE_SOURCE_DIR}" NORMALIZE _anura_build_dir_contains_source)
+if(_anura_build_dir_contains_source)
+    message(
+        FATAL_ERROR
+        "The build directory ${CMAKE_BINARY_DIR} contains the source directory. "
+        "Configure with --preset=Debug or --preset=Release, or pick a separate "
+        "build directory with -B <build-dir>. Remove the CMakeCache.txt and "
+        "CMakeFiles this attempt left in ${CMAKE_BINARY_DIR}."
+    )
+endif()
+
 if(DEFINED ENV{CXX})
   message("")
   message("We do not support injecting a compiler in via ENV.")
@@ -21,6 +36,14 @@ endif()
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
+
+# Debug builds need to be debuggable. As a cache entry before project(), this
+# replaces the "-g" default of CMake, and a -D on the command line still wins.
+set(
+    CMAKE_CXX_FLAGS_DEBUG
+    "-g3 -Og"
+    CACHE STRING "Flags used by the CXX compiler during DEBUG builds."
+)
 
 # Include repo local modules
 set(
@@ -47,6 +70,8 @@ endif()
 # Fetch vendored dependencies
 include(FetchContent)
 
+# FetchContent would also fail without Git, but deep inside its sub-build.
+# Checking up front makes it clear what is missing.
 find_package(Git REQUIRED)
 
 FetchContent_Declare(
@@ -82,6 +107,7 @@ endif(CCACHE)
 file(
     GLOB
     anura_SRC
+    CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_draw.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_tables.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_widgets.cpp"
@@ -103,7 +129,10 @@ file(
 # https://cmake.org/cmake/help/v3.12/module/FindThreads.html
 find_package(Threads REQUIRED)
 # https://cmake.org/cmake/help/v3.12/module/FindBoost.html
-find_package(Boost REQUIRED COMPONENTS filesystem locale regex system)
+# Boost.System is header-only since Boost 1.69. With older Boost, like the 1.66
+# of Alma and Rocky 8 and openSUSE Leap 15.6, FindBoost still links it as a
+# dependency of filesystem.
+find_package(Boost REQUIRED COMPONENTS filesystem locale regex)
 # https://cmake.org/cmake/help/v3.12/module/FindZLIB.html
 find_package(ZLIB REQUIRED)
 # https://cmake.org/cmake/help/v3.12/module/FindOpenGL.html
@@ -159,17 +188,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Turn off (GNU) extensions (-std=c++17 vs. -std=gnu++17)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-if (CMAKE_BUILD_TYPE MATCHES Debug)
-    # Debug builds need to be debuggable
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g3")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Og")
-endif()
-
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    # Optimize release builds
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3")
-endif()
-
 # Warnings as errors
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror")
 
@@ -184,11 +202,6 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pedantic")
 
 # Inject our own imgui config for our own vector operations
 add_compile_definitions(IMGUI_USER_CONFIG="${CMAKE_SOURCE_DIR}/../../src/imgui_additions/imconfig_anura.h")
-
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    # Turn all things debug, like assertions, off for a release build
-    add_compile_definitions(NDEBUG)
-endif()
 
 # Bad things, to get rid of
 
