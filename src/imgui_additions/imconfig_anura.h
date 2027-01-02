@@ -7,6 +7,11 @@
 
 #include "glm/glm.hpp"
 
+// Keep the stb_truetype and stb_rect_pack copies bundled in imgui out of the
+// global namespace. Ours in src/kre are an older version of the same headers,
+// and GCC reports the differing struct definitions as ODR violations with LTO.
+#define IMGUI_STB_NAMESPACE ImStb
+
 #define IM_VEC2_CLASS_EXTRA		\
 	ImVec2(const glm::vec2& f) { x = f.x; y = f.y; } \
 	operator glm::vec2() const { return glm::vec2(x, y); }

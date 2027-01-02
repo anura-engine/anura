@@ -182,10 +182,9 @@ The sets of warnings and diagnostics we currently silence:
     * [`-Wno-nontrivial-memcall`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/01-default/clang/05-nontrivial-memcall/CMakeLists.txt)
 * LTO (`-flto`)
   * GCC - these need to get set globally or the linker does not get them passed in!
-    * [`-Wno-odr`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/02-lto/gcc/01-odr/CMakeLists.txt)
-    * [`-Wno-aggressive-loop-optimizations`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/02-lto/gcc/02-aggressive-loop-optimizations/CMakeLists.txt)
-    * [`-Wno-lto-type-mismatch`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/02-lto/gcc/03-lto-type-mismatch/CMakeLists.txt)
-    * [`-Wno-stringpop-overflow`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/02-lto/gcc/04-stringpop-overflow/CMakeLists.txt)
+    * [`-Wno-aggressive-loop-optimizations`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/02-lto/gcc/01-aggressive-loop-optimizations/CMakeLists.txt)
+    * [`-Wno-lto-type-mismatch`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/02-lto/gcc/02-lto-type-mismatch/CMakeLists.txt)
+    * [`-Wno-stringpop-overflow`](https://github.com/anura-engine/anura/blob/trunk/buildsystem/cmake-includes/silence-warnings/02-lto/gcc/03-stringpop-overflow/CMakeLists.txt)
   * Clang is currently (2023-09) LTO warning free
 * `-Wall`
   * GCC
