@@ -97,9 +97,6 @@ anura.kdev4
 #Visual Studio build files.
 *resouces.aps
 vcpkg_installed/
-windows/build/
-windows/*-Release/
-windows/*-Debug/
 *resouces.aps
 
 # Xcode
