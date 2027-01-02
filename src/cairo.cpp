@@ -2192,7 +2192,7 @@ namespace {
 		return variant(new game_logic::FnCommandCallable("precache_image", [=]() {
 			std::async(std::launch::async, [=]() {
 				get_cairo_image(img);
-			});
+			}).wait();
 		}));
 	END_DEFINE_FN
 
