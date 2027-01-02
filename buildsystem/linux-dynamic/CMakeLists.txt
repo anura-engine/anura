@@ -22,19 +22,18 @@ if(_anura_build_dir_contains_source)
     )
 endif()
 
-if(DEFINED ENV{CXX})
-  message("")
-  message("We do not support injecting a compiler in via ENV.")
-  message("")
-  message(
-    FATAL_ERROR
-    "CXX is set on the ENV. Please only use the the flag '-D CMAKE_CXX_COMPILER='."
-  )
-endif()
+# The root of the repository, two levels up from this file
+get_filename_component(ANURA_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
-# Default to debug builds
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Debug)
+# Default to debug builds. As a cache entry before project(), a -D on the
+# command line still wins, and so does the CMAKE_BUILD_TYPE environment variable
+# CMake reads in project().
+if(NOT DEFINED CMAKE_BUILD_TYPE AND "$ENV{CMAKE_BUILD_TYPE}" STREQUAL "")
+    set(
+        CMAKE_BUILD_TYPE
+        Debug
+        CACHE STRING "Choose the type of build, for example Debug or Release."
+    )
 endif()
 
 # Debug builds need to be debuggable. As a cache entry before project(), this
@@ -45,11 +44,19 @@ set(
     CACHE STRING "Flags used by the CXX compiler during DEBUG builds."
 )
 
+# Release builds use LTO. As a cache entry before project(), a -D on the
+# command line still wins.
+set(
+    CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE
+    TRUE
+    CACHE BOOL "Use link time optimization for Release builds."
+)
+
 # Include repo local modules
 set(
     CMAKE_MODULE_PATH
     ${CMAKE_MODULE_PATH}
-    "${CMAKE_SOURCE_DIR}/../cmake-includes/modules"
+    "${ANURA_SOURCE_DIR}/buildsystem/cmake-includes/modules"
 )
 
 # END CMake setup
@@ -61,11 +68,6 @@ project(anura LANGUAGES CXX)
 
 # For running tests through CTest
 enable_testing()
-
-# Default to using LTO for Release builds
-if (CMAKE_BUILD_TYPE MATCHES Release)
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-endif()
 
 # Fetch vendored dependencies
 include(FetchContent)
@@ -97,11 +99,19 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(glm)
 
-# Use ccache to accelerate iterating on CXX files, if available
-find_program(CCACHE "ccache")
-if(CCACHE)
-    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE}")
-endif(CCACHE)
+# Use ccache to accelerate iterating on CXX files, if available. The command
+# line and the CMAKE_CXX_COMPILER_LAUNCHER environment variable still win, and
+# an empty -D CMAKE_CXX_COMPILER_LAUNCHER= turns it off.
+if(NOT DEFINED CMAKE_CXX_COMPILER_LAUNCHER)
+    find_program(CCACHE "ccache")
+    if(CCACHE)
+        set(
+            CMAKE_CXX_COMPILER_LAUNCHER
+            "${CCACHE}"
+            CACHE STRING "Compiler launcher, such as ccache."
+        )
+    endif()
+endif()
 
 # Add the source code
 file(
@@ -112,14 +122,14 @@ file(
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_tables.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui_widgets.cpp"
     "${CMAKE_SOURCE_DIR}/build/src/imgui/imgui.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/hex/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/imgui_additions/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/kre/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/svg/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/tiled/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/treetree/*.cpp"
-    "${CMAKE_SOURCE_DIR}/../../src/xhtml/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/hex/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/imgui_additions/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/kre/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/svg/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/tiled/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/treetree/*.cpp"
+    "${ANURA_SOURCE_DIR}/src/xhtml/*.cpp"
 )
 
 # Configure compiling against system provided libraries
@@ -164,14 +174,14 @@ find_package(Cairo REQUIRED)
 include_directories(
     "${CMAKE_SOURCE_DIR}/build/src/glm"
     "${CMAKE_SOURCE_DIR}/build/src/imgui"
-    "${CMAKE_SOURCE_DIR}/../../src"
-    "${CMAKE_SOURCE_DIR}/../../src/hex"
-    "${CMAKE_SOURCE_DIR}/../../src/imgui_additions"
-    "${CMAKE_SOURCE_DIR}/../../src/kre"
-    "${CMAKE_SOURCE_DIR}/../../src/svg"
-    "${CMAKE_SOURCE_DIR}/../../src/tiled"
-    "${CMAKE_SOURCE_DIR}/../../src/treetree"
-    "${CMAKE_SOURCE_DIR}/../../src/xhtml"
+    "${ANURA_SOURCE_DIR}/src"
+    "${ANURA_SOURCE_DIR}/src/hex"
+    "${ANURA_SOURCE_DIR}/src/imgui_additions"
+    "${ANURA_SOURCE_DIR}/src/kre"
+    "${ANURA_SOURCE_DIR}/src/svg"
+    "${ANURA_SOURCE_DIR}/src/tiled"
+    "${ANURA_SOURCE_DIR}/src/treetree"
+    "${ANURA_SOURCE_DIR}/src/xhtml"
     "${FREETYPE_INCLUDE_DIR_ft2build}"
     "${SDL2_INCLUDE_DIR}"
 )
@@ -201,7 +211,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wextra")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pedantic")
 
 # Inject our own imgui config for our own vector operations
-add_compile_definitions(IMGUI_USER_CONFIG="${CMAKE_SOURCE_DIR}/../../src/imgui_additions/imconfig_anura.h")
+add_compile_definitions(IMGUI_USER_CONFIG="${ANURA_SOURCE_DIR}/src/imgui_additions/imconfig_anura.h")
 
 # Bad things, to get rid of
 
@@ -219,7 +229,7 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 endif()
 
 # We need to hide a ton of warnings
-include("${CMAKE_SOURCE_DIR}/../cmake-includes/silence-warnings/CMakeLists.txt")
+include("${ANURA_SOURCE_DIR}/buildsystem/cmake-includes/silence-warnings/CMakeLists.txt")
 
 # END Compiler config
 
@@ -254,7 +264,7 @@ target_link_libraries(
 add_test(
     NAME engine_unit_tests
     COMMAND $<TARGET_FILE:anura> --tests
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/../../
+    WORKING_DIRECTORY "${ANURA_SOURCE_DIR}"
 )
 set_tests_properties(engine_unit_tests PROPERTIES LABELS "unittest")
 

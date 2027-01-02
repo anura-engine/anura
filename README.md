@@ -138,12 +138,22 @@ Compiler flags:
 
 #### Overriding the Defaults
 
-The Linux CMake builds set the Debug compiler flags above as a default in the
-CMake cache. A `-D` on the command line takes precedence over it, for example:
+The Linux CMake builds set the Debug compiler flags and the Release link time
+optimization above as defaults in the CMake cache. A `-D` on the command line
+takes precedence over them, for example:
 
 ```bash
 cmake buildsystem/linux-dynamic --preset=Debug -D CMAKE_CXX_FLAGS_DEBUG="-O0 -g"
+cmake buildsystem/linux-dynamic --preset=Release -D CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE=OFF
 ```
+
+Without a preset, the build type defaults to Debug. A `-D CMAKE_BUILD_TYPE=...`
+or the `CMAKE_BUILD_TYPE` environment variable overrides it, in that order.
+
+The builds use `ccache` as the compiler launcher when it is installed. A
+`-D CMAKE_CXX_COMPILER_LAUNCHER=...` or the `CMAKE_CXX_COMPILER_LAUNCHER`
+environment variable picks another launcher, in that order, and an empty
+`-D CMAKE_CXX_COMPILER_LAUNCHER=` turns it off.
 
 CMake only writes a default into the cache when the entry is not there yet. An
 existing build directory therefore keeps the value it was first configured
@@ -184,17 +194,13 @@ or renamed, for example after switching branches. Run the unit tests with:
 ctest --test-dir buildsystem/linux-dynamic/build/Debug --output-on-failure -L unittest
 ```
 
-You may not pass the compiler in via the environment variable `CXX` as that
-fools quite a lot of CMake internal machinery. Only two different kinds of C++
-compilers being passed in actually work: `g++` and `clang++`. Passing in `gcc`
-or `clang` will not work as that confuses CMake and it tries to link the wrong
-runtime in (a C runtime instead of a C++ runtime).
-
-We recommend to use `clang++` for developer eronomics:
-
-* Nicer error messages and warning messages
-* Faster compilation times
-* `lldb` vs. `gdb` <- Subjective preference
+Pick the compiler with `-D CMAKE_CXX_COMPILER=clang++` on the command line, or
+with the `CXX` environment variable, in that order. CMake only reads either on
+the first configure of a build directory, so switch compilers with `--fresh`
+or a new build directory. Only two different kinds of C++ compilers work: `g++`
+and `clang++`. Passing in `gcc` or `clang` will not work as that confuses CMake
+and it tries to link the wrong runtime in (a C runtime instead of a C++
+runtime).
 
 This build treats warnings as errors and has a separate config file on a per
 warning, per compiler and per file basis to turn warnings off so that we can
