@@ -25,6 +25,7 @@
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/interprocess/sync/named_semaphore.hpp>
 #include <iostream>
+#include <memory>
 
 #include "asserts.hpp"
 #include "filesystem.hpp"
@@ -300,7 +301,7 @@ COMMAND_LINE_UTILITY(tbs_server) {
 		LOG_INFO("opened shared memory pipe: " << session.pipe_name << " for session " << session.session_id);
 	}
 
-	boost::shared_ptr<tbs::web_server> ws;
+	std::unique_ptr<tbs::web_server> ws;
 
 	ws.reset(new tbs::web_server(s, io_context, ipc_sessions.empty() ? port : 0));
 	s.set_http_server(ws.get());
