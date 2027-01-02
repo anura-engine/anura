@@ -77,6 +77,9 @@ jobs:
             -D CMAKE_CXX_COMPILER="${{ matrix.compiler }}"
 
       - name: Build Anura
+        env:
+          # Keep each compile's output together, and build past errors
+          MAKEFLAGS: --keep-going --output-sync=target
         run: |
           # Compile with number of available hyperthreads
           cmake \
