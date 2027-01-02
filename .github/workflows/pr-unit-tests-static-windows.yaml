@@ -1,0 +1,90 @@
+name: Unit Tests / Required / Static / Windows
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * 0' # Weekly on Sunday
+
+jobs:
+  build:
+    name: Build and Test on Windows
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        build-type:
+          - Release
+          - Debug
+    steps:
+      - name: Checkout Anura
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up CMake
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
+        with:
+          cmake-version: 4.5.2
+
+      # Scheduled trunk runs refresh the base cache from a clean build.
+      # Pull requests and merge groups restore it without saving their changes.
+      # The action uses the ccache which comes with Strawberry Perl on the runner
+      # image, and so does CMake, as it is first on the PATH.
+      - name: Set ccache up
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
+        with:
+          key: unit-tests-windows-${{ matrix.build-type }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            unit-tests-windows-${{ matrix.build-type }}-
+            unit-tests-windows-${{ matrix.build-type }}
+          append-timestamp: false
+          save: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/trunk' }}
+          restore: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+
+      - name: Install Conan
+        uses: conan-io/setup-conan@2c7f599b76d52302b8e122bf890878e696d4577b # v1.5.1
+        with:
+          version: 2.36.0
+          use_venv: true
+
+      - name: Restore Conan Cache
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.conan2/p
+          key: conan-windows-static-${{ matrix.build-type }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            conan-windows-static-${{ matrix.build-type }}-
+            conan-windows-static-${{ matrix.build-type }}
+
+      - name: Build Prep Anura
+        working-directory: buildsystem/windows-static
+        run: cmake --preset="${{ matrix.build-type }}"
+
+      - name: Build Anura
+        working-directory: buildsystem/windows-static
+        run: cmake --build --preset="${{ matrix.build-type }}" --parallel
+
+      - name: Clean Conan Cache
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/trunk'
+        run: conan cache clean "*" --source --build --temp
+
+      - name: Save Conan Cache
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/trunk'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.conan2/p
+          key: conan-windows-static-${{ matrix.build-type }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Run Anura unit tests
+        timeout-minutes: 5
+        working-directory: buildsystem/windows-static
+        run: ctest --preset="${{ matrix.build-type }}"
+
+      - name: Print Anura unit test log
+        if: always()
+        run: |
+          if (Test-Path "unit-tests.log") {
+            Get-Content "unit-tests.log"
+          } else {
+            Write-Host "Unit test log was not created."
+          }

@@ -70,6 +70,7 @@ modules/*
 !modules/lib_2d
 !modules/gui
 !modules/tbs
+.vs/
 .vscode/
 /external/*
 
@@ -96,9 +97,6 @@ anura.kdev4
 #Visual Studio build files.
 *resouces.aps
 vcpkg_installed/
-windows/build/
-windows/*-Release/
-windows/*-Debug/
 *resouces.aps
 
 # Xcode
@@ -122,6 +120,7 @@ DerivedData/
 
 # CMake
 CMakeLists.txt.user
+CMakeUserPresets.json
 CMakeCache.txt
 CMakeFiles
 CMakeScripts

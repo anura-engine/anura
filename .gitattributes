@@ -1,5 +1,8 @@
+# Store text files with LF line endings, and check them out with LF on every
+# platform. Git detects binary files by their content and leaves them alone.
+* text=auto eol=lf
+
 # Github language stats configuration
 MacOS/ linguist-vendored=true
 MacOS_legacy/ linguist-vendored=true
-windows/ linguist-vendored=true
 src/imgui linguist-vendored=true

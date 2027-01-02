@@ -87,6 +87,7 @@ The default build type is to link dynamically against OS provided libraries.
 
 A static build also exists for the following platforms:
 
+* Windows
 * Steam Linux Runtime "Medic"
 
 Anura is an old clunky beast with over a decade of history. It's currently
@@ -290,7 +291,68 @@ way of the land.
 
 #### Windows
 
-Undocumented as of 2023-08.
+For a new development environment, install Visual Studio Community, Conan, and
+Git from PowerShell:
+
+```powershell
+winget install -e --id Microsoft.VisualStudio.Community `
+  --override "--passive --wait --norestart --add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended"
+winget install -e --id JFrog.Conan
+winget install -e --id Git.Git
+```
+
+The C++ workload includes MSVC, the Windows SDK, and CMake tools. The current
+Windows presets require CMake 4.3.1 or newer. Restart Visual Studio after
+installing the tools so it can find them.
+
+> **Note:** The unversioned Visual Studio Community package currently installs
+> Visual Studio 2026, which is used by our Windows build. When a newer major
+> version is released, winget may install an untested version instead. At that
+> point, use a versioned Visual Studio 2026 package if available.
+
+For an existing Visual Studio installation, add the **Desktop development with
+C++** workload and its recommended components using the Visual Studio Installer.
+
+Clone Anura and place the module of your choice under `modules/`. In Visual
+Studio, use **File > Open > Folder** and open `buildsystem/windows-static`.
+Visual Studio picks up its CMake presets: select the **Debug** or **Release**
+configure preset. Each has its own build directory under
+`buildsystem/windows-static/build/`. The first configuration of each preset
+uses Conan to install its dependencies and can take a long time. After that,
+building is enough: the build reconfigures by itself when the CMake files or
+the Conan profiles change, or when source files are added, removed or renamed.
+
+Alternatively, open the repository root to see all of it in Solution Explorer.
+Accept the prompt to enable CMake, and in the CMake workspace settings that
+open, set `enableCMake` to `true` and `sourceDirectory` to
+`buildsystem/windows-static`.
+
+Select `anura` as the startup item and press **F5** to build and debug. The
+working directory is the repository root. To select a module, add
+`--module=<module-name>` in the target's debug and launch settings.
+
+Run or debug `engine_unit_tests` in Test Explorer, or use **Test > Run Test
+Preset**. The test log is written to `unit-tests.log` in the repository root.
+
+The same presets also build and test from the command line, run in
+`buildsystem/windows-static`:
+
+```powershell
+cmake --preset=Debug
+cmake --build --preset=Debug --parallel
+ctest --preset=Debug
+```
+
+The Windows build sets these defaults in the CMake cache: link time
+optimization for Release (`CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE`), debug
+info embedded into the objects for Debug (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT`),
+and `ccache` as the compiler launcher when it is installed
+(`CMAKE_CXX_COMPILER_LAUNCHER`). A `-D` on the command line, or a
+`cacheVariables` entry in your own `CMakeUserPresets.json`, takes precedence.
+An existing build directory keeps the values it was first configured with:
+configure with `--fresh`, or delete the Visual Studio CMake cache, to pick up
+changes. With the Visual Studio generator the launcher has to be `ccache`, as
+MSBuild runs it in place of `cl.exe`.
 
 #### macOS
 
